@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from .models import Event, Booking
 
 
-@api_view(["POST"])
+@api_view(["POST", "DELETE"])
 @permission_classes([IsAuthenticated])
 def book_event(request, event_id):
     try:
@@ -17,6 +17,14 @@ def book_event(request, event_id):
                 Event.objects.select_for_update(),
                 id=event_id,
             )
+
+            if request.method == "DELETE":
+                deleted, _ = Booking.objects.filter(
+                    event=event,
+                    user=request.user,
+                ).delete()
+
+                return Response(status=204 if deleted else 404)
 
             # Invariant 1: no duplicate bookings
             if Booking.objects.filter(
