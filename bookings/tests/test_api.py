@@ -106,3 +106,18 @@ def test_cancel_and_rebook(django_user_model):
     assert list(
         Booking.objects.filter(event=event).values_list("user_id", flat=True)
     ) == [bob.id]
+
+
+@pytest.mark.django_db
+def test_bookings_require_authentication():
+    client = APIClient()
+
+    response = client.get("/api/bookings/")
+
+    assert response.status_code in (401, 403)
+
+    client.credentials(HTTP_AUTHORIZATION="Basic invalid")
+
+    response = client.get("/api/bookings/")
+
+    assert response.status_code in (401, 403)

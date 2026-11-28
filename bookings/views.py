@@ -47,7 +47,13 @@ def book_event(request, event_id):
                     user=request.user,
                 ).delete()
 
-                return Response(status=204 if deleted else 404)
+                if deleted:
+                    return Response(status=204)
+
+                return Response(
+                    {"error": "Booking not found"},
+                    status=404,
+                )
 
             # Invariant 1: no duplicate bookings
             if Booking.objects.filter(
