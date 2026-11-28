@@ -4,10 +4,33 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
 
 from .models import Event, Booking
+from .serializers import (
+    BookingCreatedSerializer,
+    BookingItemSerializer,
+    ErrorSerializer,
+)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=None,
+        responses={
+            201: BookingCreatedSerializer,
+            404: ErrorSerializer,
+            409: ErrorSerializer,
+        },
+    ),
+    delete=extend_schema(
+        responses={
+            204: None,
+            404: ErrorSerializer,
+        },
+    ),
+)
 @api_view(["POST", "DELETE"])
 @permission_classes([IsAuthenticated])
 def book_event(request, event_id):
@@ -57,6 +80,9 @@ def book_event(request, event_id):
     return Response({"id": booking.id}, status=201)
 
 
+@extend_schema(
+    responses=BookingItemSerializer(many=True),
+)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def my_bookings(request):
